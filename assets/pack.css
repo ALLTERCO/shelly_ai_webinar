@@ -1,0 +1,862 @@
+/* Shelly site handover pack — the pack's stylesheet.
+ *
+ * Ships with the prompts. Not regenerated per run and not improvised: every
+ * pack from every operator should be recognisable as the same document, and
+ * the person running these prompts is not expected to have design skills.
+ *
+ * ── Who this is for ────────────────────────────────────────────────────────
+ * An electrician at a distribution panel eighteen months after the install,
+ * holding a printout, trying to answer one question about one box. They are
+ * not reading this document. They are searching it.
+ *
+ * Everything follows from that. Tabular numerals make addresses line up;
+ * short sections and compact device cards make answers quick to find.
+ *
+ * ── The look: a drawing title block and a panel schedule ───────────────────
+ * Not a report and not a web page. The vernacular is the one this trade
+ * already reads — the boxed title block of an engineering drawing, the
+ * hairline grid of a distribution board schedule, small-caps field labels.
+ *
+ * The palette uses the supplied Shelly brand guide: Shelly Blue, Medium Blue,
+ * Dark Blue, Light Blue and Gray. The blue gradient is reserved for the
+ * branded header; data surfaces stay flat for fast reading and clean print.
+ *
+ * Their green and orange are 2.5:1 on white — fine as fills on a marketing
+ * page, unreadable as body text in a document somebody prints. So each hue is
+ * used at full strength for fills, rules and hatching, and darkened to the
+ * lightest tint that still clears 4.5:1 wherever it carries type. Every value
+ * in :root is measured, not picked.
+ *
+ * ── The signature: gaps are drawn unfinished, at three scales ──────────────
+ * A partial package that names its gaps is useful.
+ * A partial package that looks complete is dangerous.
+ *
+ *   one section     amber marks its clause rule              h1.has-gaps
+ *   one value       a hatched amber chip                     code.gap
+ *
+ * One hatch, three zoom levels. Flip the PDF and you see where knowledge
+ * stops without reading a word. That is the entire boldness budget —
+ * everything around it is kept deliberately quiet.
+ */
+
+/* ══ Tokens ═══════════════════════════════════════════════════════════════ */
+
+:root{
+  /* Shelly brand palette. Light blue and gray are fills/rules only because
+   * they do not carry body text at WCAG AA contrast on white. */
+
+  --sheet:#FFFFFF;
+  --surround:#ECEFF4;      /* Shelly white / bluish grey */
+
+  --ink:#122A4F;           /* Shelly dark blue 14.3:1 */
+  --brand:#003C82;         /* Shelly medium blue 10.7:1 */
+  --brand-mid:#003C82;
+  --brand-light:#4495D1;   /* Shelly blue 3.25:1, fills and rules only */
+  --brand-pale:#AAE1FA;    /* Shelly light blue, fills only */
+  --neutral-gray:#A0A0A0; /* Shelly gray, rules and controls only */
+  --graphite:#656669;      /* grey dark         5.7:1 */
+  --faint:#747779;         /* grey medium-dark  4.5:1 */
+  --on-dark-muted:#C7D2DC; /* secondary text on --ink, 11.8:1 */
+
+  --rule:#D8DEE6;
+  --hair:#ECEFF2;          /* grey light       */
+  --wash:#ECEFF4;
+  --key-bg:#FAFCFD;        /* sticky row key   */
+  --key-hover:#EFF4F7;     /* sticky key hover */
+
+  --alert:#C8102E;         /* secondary red     5.9:1, white on it 5.9:1 */
+  --ok:#0b8234;               /* green, darkened for type */
+  --ok-bg:#EAFAF0;
+  --ok-rule:#9DDDB6;
+
+  --gap:#9b5f19;             /* orange, darkened for type */
+  --gap-bg:#FCEEDE;        /* orange light     */
+  --gap-rule:#EC9127;      /* orange           */
+
+  --chip-bg:#F0F4F7;
+  --chip-rule:#D2D9DE;
+
+  --data:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+
+  --label:650 9px/1.25 var(--data);
+  --track:.13em;
+}
+
+/* The one hatch, defined once so all three scales stay identical.
+ *
+ * The stroke colour is baked into the data URI and cannot be a var() —
+ * a CSS custom property does not resolve inside an encoded SVG. Change
+ * `%23EC9127` in both copies below, or nothing happens.
+ *
+ * It is an SVG data URI, not `repeating-linear-gradient`, and that is not a
+ * style choice. Chrome rasterises a CSS gradient per element when printing:
+ * the same document came out at 38 MB with gradients and 1.9 MB with this.
+ * `mix-blend-mode` was worse again — it forces its whole stacking context to
+ * rasterise, and did nothing anyway because Shelly product shots are already
+ * transparent. Neither belongs in a document whose primary output is a PDF
+ * somebody emails. */
+.hatched,
+h1.has-gaps::before,
+code.gap,
+.coverage .missing{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='7'%3E%3Cpath d='M-1 6l7-7M0 7l7-7' stroke='%23EC9127' stroke-opacity='.55' stroke-width='1.6'/%3E%3C/svg%3E");
+}
+
+/* ══ Sheet ════════════════════════════════════════════════════════════════ */
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+
+html{background:var(--surround)}
+
+body{
+  max-width:min(96vw,1120px);
+  margin:0 auto;padding:0 clamp(1rem,2.6vw,2.5rem) 3.5rem;
+  background:var(--sheet);
+  border:1px solid var(--rule);
+  color:var(--ink);
+  font:14px/1.5 var(--sans);
+  font-variant-numeric:tabular-nums;
+  font-optical-sizing:auto;
+  -webkit-font-smoothing:antialiased;
+  box-shadow:0 1.5rem 4rem rgba(18,21,25,.08);
+}
+
+p,ul,ol{max-width:42rem;margin:.6rem 0}
+li{margin:.15rem 0}
+
+/* pandoc --standalone emits its own title block. The cover replaces it, and
+ * two titles would also throw every clause number off by one. */
+#title-block-header{display:none}
+
+/* ══ Cover: a drawing title block ═════════════════════════════════════════
+ * Hard grid, labels above values, no rounded corners. Someone filling this in
+ * is filling in cells, which is the point — it cannot be got subtly wrong.
+ */
+
+.cover{margin:0 clamp(-1rem,-2.6vw,-2.5rem) 2.25rem;border-bottom:1px solid var(--rule)}
+
+.cover .bar{
+  display:flex;justify-content:space-between;align-items:center;gap:1rem;
+  background:#003C82;color:#fff;
+  padding:.5rem clamp(1rem,2.6vw,2.5rem);
+  font:var(--label);letter-spacing:var(--track);text-transform:uppercase;
+}
+.cover .bar .right{color:var(--on-dark-muted)}
+.brand-lockup{display:flex;align-items:center;gap:.75rem;min-width:0}
+.brand-lockup img{display:block;width:88px;height:24px;flex:0 0 auto;filter:brightness(0) invert(1)}
+.brand-lockup .document-kind{padding-left:.75rem;border-left:1px solid rgba(255,255,255,.22)}
+
+.cover .block{
+  display:grid;
+  grid-template-columns:minmax(16rem,2.2fr) repeat(3,minmax(6rem,1fr));
+  gap:1px;background:var(--rule);
+  border-bottom:1px solid var(--rule);margin:0;
+}
+.cover .block.metrics-4{
+  grid-template-columns:minmax(16rem,2.2fr) repeat(4,minmax(6rem,1fr));
+}
+.cover .block>*{background:var(--sheet);padding:.85rem clamp(1rem,2.6vw,2.5rem)}
+.cover .block>*+*{padding-left:1rem;padding-right:1rem}
+
+.cover .ident{grid-row:auto}
+.cover .eyebrow{
+  font:var(--label);letter-spacing:var(--track);text-transform:uppercase;
+  color:var(--brand);margin:0 0 .45rem;
+}
+.cover h1{
+  counter-increment:none;border:0;padding:0;display:block;
+  font-size:clamp(1.5rem,3vw,2.1rem);font-weight:660;line-height:1.1;
+  letter-spacing:-.021em;margin:0 0 .3rem;text-transform:none;
+}
+.cover h1::before{content:none}
+.cover .where{font:12.5px/1.45 var(--data);color:var(--graphite);margin:0;max-width:none}
+
+.field dt{
+  font:var(--label);letter-spacing:var(--track);text-transform:uppercase;
+  color:var(--graphite);margin:0 0 .35rem;
+}
+.field dd{margin:0;font:660 1.45rem/1 var(--sans);letter-spacing:-.02em}
+.field dd small{
+  display:block;font:500 10.5px/1.3 var(--data);color:var(--faint);
+  letter-spacing:0;margin-top:.3rem;text-transform:none;
+}
+.field.wide{grid-column:2 / -1}
+.field.full{grid-column:1 / -1}
+
+/* Standalone reports: product inventory first, implementation detail second. */
+.report-header{margin:0 clamp(-1rem,-2.6vw,-2.5rem) 1.35rem;border-bottom:1px solid var(--rule)}
+.report-header .report-bar{
+  display:flex;justify-content:space-between;align-items:center;gap:1rem;
+  min-height:3rem;padding:.55rem clamp(1rem,2.6vw,2.5rem);
+  background:#003C82;color:#fff;
+}
+.report-header .report-kind{
+  color:var(--on-dark-muted);font:var(--label);letter-spacing:var(--track);text-transform:uppercase;
+}
+.report-header .report-intro{
+  display:flex;align-items:end;justify-content:space-between;gap:1.5rem;
+  padding:clamp(1.2rem,2.6vw,2rem) clamp(1rem,2.6vw,2.5rem) 1rem;
+  background:var(--sheet);
+}
+.report-header .report-intro>*{min-width:0}
+.report-header h1{
+  counter-increment:none;display:block;margin:0;padding:0;border:0;
+  font-size:clamp(1.85rem,3.6vw,3.15rem);font-weight:720;line-height:1;
+  letter-spacing:-.035em;text-transform:none;text-wrap:balance;
+}
+.report-header h1::before,.report-header h1::after{content:none}
+.report-header .report-summary{max-width:48rem;margin:.48rem 0 0;color:var(--graphite);font-size:.9rem;overflow-wrap:anywhere}
+.report-status{
+  display:inline-flex;align-items:center;width:max-content;margin-bottom:.55rem;
+  border:1px solid var(--rule);border-radius:999px;padding:.2rem .55rem;
+  color:var(--brand);background:var(--wash);
+  font:700 10px/1.35 var(--data);letter-spacing:.08em;text-transform:uppercase;
+}
+.report-status.ok{color:var(--ok);border-color:var(--ok-rule);background:var(--ok-bg)}
+.report-status.problem{color:var(--alert);border-color:#E3A7B2;background:#FFF1F3}
+.report-status.warn{color:var(--gap);border-color:var(--gap-rule);background:var(--gap-bg)}
+.report-metrics{
+  display:flex;align-items:center;justify-content:flex-end;gap:.55rem;flex-wrap:wrap;
+  margin:0;
+}
+.report-metrics>div{min-width:7.25rem;padding:.55rem .72rem;border:1px solid var(--rule);border-radius:10px;background:var(--key-bg)}
+.report-metrics dt{
+  margin:0 0 .22rem;color:var(--graphite);
+  font:var(--label);letter-spacing:var(--track);text-transform:uppercase;
+}
+.report-metrics dd{margin:0;font:700 1.12rem/1.05 var(--sans);letter-spacing:-.02em;overflow-wrap:anywhere}
+.report-metrics dd small{display:none}
+.report-progress{
+  display:flex;gap:.45rem;margin:0;padding:.55rem clamp(1rem,2.6vw,2.5rem) .7rem;
+  list-style:none;background:var(--sheet);
+}
+.report-progress li{
+  min-width:0;padding:.24rem .55rem;border:1px solid var(--rule);border-radius:999px;
+  color:var(--faint);font-size:11px;
+}
+.report-progress li.done{border-color:var(--brand-light);color:var(--brand)}
+.report-progress li.current{border-color:var(--brand);background:var(--brand);color:#fff}
+.report-progress li.warn{border-color:var(--gap-rule);background:var(--gap-bg);color:var(--gap)}
+.report-progress li.problem{border-color:var(--alert);background:#FFF1F3;color:var(--alert)}
+.report-progress span{font-weight:680;line-height:1.25}
+.report-progress small{margin-left:.3rem;font:500 10px/1.35 var(--data);color:inherit;overflow-wrap:anywhere}
+.report-main{padding-bottom:1rem}
+.report-note{max-width:none;padding:.55rem clamp(1rem,2.6vw,2.5rem);background:var(--wash);color:var(--graphite);border-top:1px solid var(--rule);font-size:12px}
+.report-section{margin:1.35rem 0 2rem}
+.report-section>h2{font-size:1rem;margin-bottom:.65rem}
+.report-section>p:first-of-type{color:var(--graphite)}
+.report-details{margin:.8rem 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.report-details summary{
+  cursor:pointer;padding:.65rem 0;color:var(--brand-mid);font-weight:650;
+  transition:color 160ms cubic-bezier(.23,1,.32,1);
+}
+.report-details[open] summary{border-bottom:1px solid var(--hair)}
+.report-details>*:not(summary){margin-left:0;margin-right:0}
+.device-gallery{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.75rem;
+  margin:.75rem 0 1.25rem;padding:0;list-style:none;max-width:none;
+}
+.device-tile{
+  min-width:0;margin:0;padding:.75rem;border:1px solid var(--rule);border-radius:14px;
+  background:linear-gradient(145deg,#fff 45%,#F4F8FB 100%);
+  box-shadow:0 .45rem 1.5rem rgba(18,42,79,.055);
+}
+.device-tile .device-image{
+  display:grid;place-items:center;aspect-ratio:1.45;margin:-.2rem -.2rem .6rem;
+  padding:.45rem;background:radial-gradient(circle at 50% 42%,#fff 0 30%,#EEF6FB 72%);
+  border-radius:10px;overflow:hidden;
+}
+.device-tile .device-image img{width:100%;height:100%;max-height:8rem;object-fit:contain}
+.device-tile h3{margin:0;font-size:.92rem;line-height:1.25;overflow-wrap:anywhere}
+.device-tile p{margin:.22rem 0 0;color:var(--graphite);font:10.5px/1.4 var(--data);overflow-wrap:anywhere}
+.device-tile .device-state{display:inline-block;margin-top:.45rem;color:var(--brand);font:700 9px/1.3 var(--data);letter-spacing:.08em;text-transform:uppercase}
+.table-tools{
+  display:flex;align-items:center;gap:.7rem;margin:.75rem 0 -.25rem;
+  padding:.55rem .65rem;background:var(--wash);border:1px solid var(--rule);border-bottom:0;
+  border-radius:12px 12px 0 0;
+}
+.table-tools input{
+  flex:1 1 24rem;
+  width:100%;min-height:2.3rem;padding:.48rem .65rem;border:1px solid var(--rule);
+  border-radius:6px;background:var(--sheet);color:var(--ink);font:inherit;
+  transition:border-color 160ms cubic-bezier(.23,1,.32,1),box-shadow 160ms cubic-bezier(.23,1,.32,1);
+}
+.table-tools input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(68,149,209,.2);outline:0}
+.table-tools .table-count{white-space:nowrap;color:var(--graphite);font:11px/1.35 var(--data)}
+.table-tools button{
+  min-height:2.3rem;padding:.42rem .7rem;border:1px solid var(--brand);border-radius:6px;
+  background:var(--brand);color:#fff;font:650 12px/1 var(--sans);cursor:pointer;
+  transition:transform 120ms cubic-bezier(.23,1,.32,1),background-color 160ms cubic-bezier(.23,1,.32,1);
+}
+.table-tools button:active{transform:scale(.97)}
+.table-tools+.table-scroll{border-radius:0 0 12px 12px}
+html.is-enhanced .report-intro{animation:report-arrive 320ms cubic-bezier(.23,1,.32,1) both}
+@keyframes report-arrive{from{opacity:.72;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* Coverage: the run's own completeness as a datum, not a claim in prose. */
+.coverage .track{display:flex;height:14px;border:1px solid var(--rule);overflow:hidden}
+.coverage .track span{display:block;min-width:2px;box-shadow:1px 0 0 var(--sheet)}
+.coverage .track span:last-child{box-shadow:none}
+.coverage .fetched{background:var(--ok)}
+.coverage .errored{background:var(--alert)}
+.coverage .na{background:var(--hair)}
+.coverage .missing{background-color:var(--gap-bg)}
+.coverage .key{
+  display:flex;flex-wrap:wrap;gap:.9rem;margin:.45rem 0 0;max-width:none;
+  font:10.5px/1.4 var(--data);color:var(--graphite);
+}
+.coverage .key i{
+  display:inline-block;width:8px;height:8px;margin-right:.3rem;
+  border:1px solid var(--rule);vertical-align:0;font-style:normal;
+}
+.coverage .key .fetched{background:var(--ok)}
+.coverage .key .errored{background:var(--alert)}
+.coverage .key .na{background:var(--hair)}
+.coverage .key .missing{background-color:var(--gap-bg)}
+
+h1{
+  counter-increment:none;
+  display:block;
+  font-size:1.45rem;font-weight:700;letter-spacing:-.02em;text-transform:none;
+  margin:3.5rem 0 1rem;padding:0 0 .55rem;border-bottom:1px solid var(--rule);
+}
+h1::before,h1::after{content:none}
+h1.has-gaps{border-bottom-color:var(--gap-rule)}
+
+/* The main report is a decision surface, not another set of data tables. */
+.findings,.questions{max-width:none;margin:.4rem 0 1.6rem;padding:0;list-style:none}
+.findings li{
+  display:grid;grid-template-columns:4.1rem minmax(0,1fr) minmax(10rem,.42fr);
+  align-items:center;gap:.8rem;margin:0;padding:.62rem 0;border-bottom:1px solid var(--hair);
+}
+.findings li>strong{font-weight:620}
+.findings li>span:last-child{color:var(--graphite);font:11px/1.4 var(--data);overflow-wrap:anywhere}
+.questions{counter-reset:question}
+.questions li{
+  counter-increment:question;display:grid;grid-template-columns:1.6rem minmax(0,1fr) auto;
+  align-items:baseline;gap:.7rem;margin:0;padding:.65rem 0;border-bottom:1px solid var(--hair);
+}
+.questions li::before{content:counter(question,decimal-leading-zero);color:var(--brand);font:650 10px/1.4 var(--data)}
+.questions li>strong{font-weight:620}
+.questions li>span{color:var(--graphite);font:10.5px/1.4 var(--data);white-space:nowrap}
+
+h2{
+  font-size:.92rem;font-weight:660;margin:1.75rem 0 .5rem;
+  padding-bottom:.28rem;border-bottom:1px solid var(--hair);
+}
+h3{
+  font:var(--label);letter-spacing:var(--track);text-transform:uppercase;
+  color:var(--graphite);margin:1.35rem 0 .4rem;
+}
+h1+h2,h1+p,h2+h3{margin-top:.75rem}
+
+a{color:var(--brand-mid);text-decoration-thickness:1px;text-underline-offset:2px}
+
+/* ══ Data voice ═══════════════════════════════════════════════════════════
+ * Every value in these documents is already in backticks, so <code> is the
+ * most common element in the pack. It is designed, not left to default.
+ */
+
+code{
+  font:12px/1.35 var(--data);
+  background:var(--chip-bg);border:1px solid var(--chip-rule);
+  padding:.11em .34em;white-space:nowrap;color:var(--ink);
+}
+code.gap{color:var(--gap);border-color:var(--gap-rule);background-color:var(--gap-bg)}
+code.gap{background-image:none}
+code.off{color:var(--faint);background:transparent;border-style:dashed}
+code.on{color:var(--ok);border-color:var(--ok-rule);background:var(--ok-bg)}
+p code{white-space:normal;overflow-wrap:anywhere}
+.table-scroll code{white-space:nowrap}
+
+.sr-only{
+  position:absolute!important;width:1px!important;height:1px!important;
+  padding:0!important;margin:-1px!important;overflow:hidden!important;
+  clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;
+}
+.empty{color:var(--graphite);font-style:italic}
+
+pre{
+  background:var(--wash);border:1px solid var(--hair);
+  padding:.8rem 1rem;overflow-x:auto;font:11.5px/1.5 var(--data);
+}
+pre code{background:none;border:none;padding:0;white-space:pre;font-size:inherit}
+
+/* ══ Schedules ════════════════════════════════════════════════════════════
+ * A panel schedule: reversed header, hairline grid, no zebra. Stripes would
+ * fight the gap chips, and the rules already separate the rows.
+ */
+
+.table-scroll{
+  overflow-x:auto;overscroll-behavior-inline:contain;
+  margin:.75rem 0 1.25rem;border:1px solid var(--rule);border-radius:12px;
+}
+table{border-collapse:collapse;width:100%;font-size:12px;background:var(--sheet)}
+
+thead th{
+  background:var(--brand);color:#fff;
+  font:var(--label);letter-spacing:var(--track);text-transform:uppercase;
+  white-space:nowrap;border-right:1px solid rgba(255,255,255,.16);
+  position:sticky;top:0;z-index:1;
+}
+td,th{padding:.4rem .6rem;text-align:left;vertical-align:top}
+tbody td{border-right:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+tr>*:last-child{border-right:0}
+tbody tr:last-child td{border-bottom:0}
+@media (hover:hover) and (pointer:fine){
+  tbody tr:hover td{background:var(--wash)}
+  tbody tr:hover td:first-child{background:var(--key-hover)}
+}
+
+/* First column is the key you scan down — an IP, a device, a component. */
+tbody td:first-child{background:var(--key-bg);font-variant-numeric:tabular-nums}
+.mobile-value{display:contents}
+.compact-table{min-width:68rem}
+.compact-table td,.compact-table th{padding:.38rem .52rem}
+
+/* Standalone's one canonical device schedule. Seven grouped columns keep a
+ * large fleet scannable without spawning phase-specific tables. */
+#devices{min-width:76rem;table-layout:auto}
+#devices caption{
+  padding:.55rem .65rem;text-align:left;
+  font:var(--label);letter-spacing:var(--track);text-transform:uppercase;
+  color:var(--graphite);background:var(--wash);border-bottom:1px solid var(--rule);
+}
+#devices th:first-child,#devices td:first-child{position:sticky;left:0;z-index:1}
+#devices th:first-child{z-index:2;background:var(--brand)}
+#devices td:first-child{min-width:15rem;box-shadow:1px 0 0 var(--rule)}
+#devices td{min-width:10rem}
+#devices .device-primary{display:block;font-weight:680;line-height:1.3;color:var(--ink)}
+#devices .device-id{display:block;margin-top:.15rem;font:11px/1.4 var(--data);overflow-wrap:anywhere}
+#devices .device-facts{display:grid;gap:.18rem;margin:.35rem 0 0;min-width:0}
+#devices .device-facts>div{display:grid;grid-template-columns:minmax(3.8rem,auto) minmax(0,1fr);gap:.4rem}
+#devices .device-facts dt{
+  margin:0;color:var(--graphite);font:var(--label);letter-spacing:.06em;text-transform:uppercase;
+}
+#devices .device-facts dd{margin:0;overflow-wrap:anywhere}
+#devices .state{display:inline-block;font:650 11px/1.35 var(--data);color:var(--brand);text-transform:uppercase}
+#devices .state.ok{color:var(--ok)}
+#devices .state.problem{color:var(--alert)}
+#devices .state.unknown{color:var(--gap)}
+#devices .reason{display:block;margin-top:.22rem;color:var(--graphite);line-height:1.35}
+
+/* Two-column field tables — the identity block on a device sheet. */
+.fields td:first-child{
+  width:11rem;font:var(--label);letter-spacing:var(--track);
+  text-transform:uppercase;color:var(--graphite);
+}
+
+/* ══ Defects schedule ═════════════════════════════════════════════════════
+ * The page someone acts on. Not callout cards — a condition report's schedule
+ * of observations, which is the artifact this trade already reads. The
+ * classification column carries the urgency, so nothing needs a coloured edge.
+ */
+
+.defects tbody td:first-child{width:5.5rem;background:transparent}
+.defects .cls{
+  display:inline-block;min-width:3.6rem;text-align:center;
+  font:650 9.5px/1.5 var(--data);letter-spacing:var(--track);text-transform:uppercase;
+  border:1px solid;padding:.16em .4em;
+}
+.cls.act{color:#fff;background:var(--alert);border-color:var(--alert)}
+.cls.watch{color:var(--gap);background:var(--gap-bg);border-color:var(--gap-rule)}
+.cls.note{color:var(--graphite);background:var(--wash);border-color:var(--rule)}
+.defects td .why{display:block;color:var(--graphite);margin-top:.2rem}
+.compact-findings thead th:first-child{width:5.5rem}
+.compact-findings td{padding:.62rem .72rem}
+.compact-findings td:nth-child(2){font-weight:560}
+
+.caveat{
+  background:var(--gap-bg);
+  border:1px solid var(--gap-rule);
+  padding:.75rem 1rem;margin:0;color:var(--gap);max-width:none;
+  font-size:12.5px;line-height:1.5;
+}
+.cover .caveat{background:var(--wash);border-color:var(--rule);color:var(--graphite);padding:.5rem .7rem}
+
+/* ══ Device passports ════════════════════════════════════════════════════
+ * The pack's own vocabulary, made literal. `00-reference.md`: "the device
+ * passport is the unit of work — a run is not 'survey a network', it is
+ * 'produce one passport per device'." So it is drawn as an identity document.
+ *
+ * That is not a costume. A passport is exactly this object: one page, issued
+ * by somebody, identifying one thing, valid as of a date, with the machine
+ * readable identity repeated at the bottom for when a human misreads the
+ * pretty part. Every one of those maps onto a device record.
+ *
+ * The identity strip along the bottom is the part that earns it: device ID,
+ * model, generation, firmware, survey date. That is what somebody retypes
+ * into a terminal at 2am, so it is set in one monospaced line and not broken
+ * across the fields above.
+ *
+ * It deliberately stops short of imitating a travel document's machine
+ * readable zone. Padding it out with `<` would look the part, but nothing
+ * scans it — and a document that fakes machine readability is lying about
+ * what it is.
+ *
+ * One photo per SKU lives here and nowhere else. Earlier packs pasted the
+ * same picture into the index, the matrix, the sheet and the passport: one
+ * came to 3.2 MB, 84% of it a dozen images repeated 211 times.
+ */
+
+.passports{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:1rem;margin:.9rem 0 1.4rem;padding:0;list-style:none;max-width:none;
+}
+
+.passport{
+  border-bottom:1px solid var(--rule);background:var(--sheet);overflow:hidden;
+  display:grid;grid-template-rows:auto 1fr auto;margin:0;padding-bottom:.35rem;
+}
+
+.passport .issue{
+  display:flex;justify-content:space-between;align-items:baseline;gap:.75rem;
+  background:var(--sheet);color:var(--brand);padding:.4rem 0 .3rem;
+  font:var(--label);letter-spacing:var(--track);text-transform:uppercase;
+}
+.passport .issue .gen{color:var(--graphite)}
+
+.passport .page{display:grid;grid-template-columns:7.25rem minmax(0,1fr);gap:.9rem;padding:.35rem 0 .65rem}
+
+.passport .shot{
+  aspect-ratio:1;display:grid;place-items:center;align-self:start;
+  margin:0;background:#F6FAFC;border:0;border-radius:12px;padding:.55rem;
+}
+.passport .shot img{width:100%;height:100%;max-height:7rem;object-fit:contain}
+.passport .shot img[alt]{font:9px/1.3 var(--data);color:var(--graphite);text-align:center}
+.passport .shot:empty{display:none}
+.passport .page:has(.shot:empty){grid-template-columns:1fr}
+
+.passport .given{margin:0 0 .6rem}
+.passport .given dt,.passport .data dt{
+  font:var(--label);letter-spacing:var(--track);text-transform:uppercase;
+  color:var(--graphite);margin:0 0 .12rem;
+}
+.passport .given dd{margin:0;font-size:1rem;font-weight:680;line-height:1.2;letter-spacing:-.01em}
+
+.passport .data{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.42rem .65rem;margin:0}
+.passport .data dd{margin:0;font:11.5px/1.3 var(--data);white-space:nowrap}
+.passport .data dd code{font-size:10.5px;padding:.08em .28em}
+
+/* The identity strip. One line, real values, no invented padding. */
+.passport .mrz{
+  border-top:1px solid var(--hair);background:transparent;
+  padding:.45rem 0;margin:0;overflow:hidden;
+  font:10px/1.5 var(--data);letter-spacing:.02em;color:var(--graphite);
+  white-space:nowrap;text-overflow:ellipsis;
+}
+.passport .mrz span{color:var(--faint)}
+
+/* A locked or unreadable device still gets a passport. It is issued with its
+ * gaps on the face of it, which is the whole thesis of the pack in one card. */
+.passport.gaps{border-color:var(--gap-rule)}
+.passport.gaps .issue{background:transparent;color:var(--gap)}
+.passport.gaps .shot{
+  background-color:#FFF8EF;border:1px solid var(--gap-rule);background-image:none;
+}
+.passport.gaps .mrz{background:transparent}
+
+/* Site pack: visual product catalog with the technical record folded into
+ * the same object. The closed state is for recognition; the open state is the
+ * complete handover evidence. */
+.site-pack{
+  max-width:min(96vw,1280px);padding:0 clamp(1rem,3vw,3rem) 4rem;
+  background:#F8FAFC;border:0;box-shadow:0 2rem 6rem rgba(18,42,79,.10);
+}
+.site-pack .cover{
+  margin:0 clamp(-1rem,-3vw,-3rem) 1.8rem;border:0;background:var(--brand);
+  color:#fff;overflow:hidden;
+}
+.site-pack .cover .bar{padding:.75rem clamp(1.25rem,3vw,3rem);background:transparent}
+.site-pack .cover .block{
+  grid-template-columns:minmax(18rem,2.5fr) repeat(3,minmax(7rem,1fr));
+  gap:0;background:transparent;border:0;padding:0 clamp(1.25rem,3vw,3rem) 1.35rem;
+}
+.site-pack .cover .block>*{background:transparent;padding:1rem 1.25rem;border-left:1px solid rgba(255,255,255,.16)}
+.site-pack .cover .block>.ident{padding-left:0;border-left:0}
+.site-pack .cover h1{color:#fff;font-size:clamp(1.75rem,3vw,2.8rem);letter-spacing:-.035em}
+.site-pack .cover .where,.site-pack .field dt,.site-pack .field dd small{color:#CFE8F7}
+.site-pack .field dd{color:#fff;font-size:1.65rem}
+.site-pack>h1{margin:2.25rem 0 1rem;font-size:1.5rem;border:0;padding:0}
+.site-pack>h1.has-gaps{color:var(--ink)}
+
+.site-pack .passports{
+  grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;
+  margin:0 0 2.5rem;
+}
+.site-pack .passport{
+  border:1px solid var(--rule);border-radius:16px;background:#fff;padding:0;
+  box-shadow:0 .7rem 2rem rgba(18,42,79,.055);overflow:hidden;
+  grid-template-rows:auto auto auto auto;transition:border-color 180ms ease,box-shadow 180ms ease;
+}
+.site-pack .passport:hover{border-color:#B9CEE0;box-shadow:0 1rem 2.5rem rgba(18,42,79,.09)}
+.site-pack .passport:has(.device-record[open]){grid-column:1/-1}
+.site-pack .passport:has(.device-record[open]) .page{
+  display:grid;grid-template-columns:10rem minmax(0,1fr);gap:1.1rem;align-items:center;
+}
+.site-pack .passport:has(.device-record[open]) .shot{
+  width:10rem;aspect-ratio:1;margin:0;padding:.75rem;
+}
+.site-pack .passport:has(.device-record[open]) .shot img{max-height:8rem}
+.site-pack .passport .issue{padding:.75rem 1rem .2rem;background:#fff}
+.site-pack .passport .page{display:block;padding:.4rem 1rem .8rem}
+.site-pack .passport .shot{
+  aspect-ratio:1.5;margin:0 0 .85rem;border-radius:12px;background:#F0F7FB;padding:1rem;
+}
+.site-pack .passport .shot:empty{display:none}
+.site-pack .passport .shot img{max-height:9.5rem}
+.site-pack .passport .page:has(.shot:empty){display:block}
+.site-pack .passport .given{margin:0 0 .75rem}
+.site-pack .passport .given dd{font-size:1.08rem}
+.site-pack .passport .mrz{margin:0 1rem;padding:.55rem 0}
+.site-pack .passport.gaps{border-color:#E8CBA8}
+.site-pack .passport.gaps .shot{background:#FFF8EF;border:0}
+
+.device-record{margin:.1rem 0 0;border-top:1px solid var(--hair)}
+.device-record summary{
+  display:flex;justify-content:space-between;align-items:center;gap:1rem;
+  padding:.75rem 1rem;cursor:pointer;color:var(--brand);font-size:.78rem;font-weight:680;
+  list-style:none;transition:background-color 160ms ease,color 160ms ease;
+}
+.device-record summary::-webkit-details-marker{display:none}
+.device-record summary:hover{background:#F0F7FB}
+.device-record summary span:last-child{font-size:1.1rem;font-weight:400;transition:transform 180ms ease}
+.device-record[open] summary{background:#EAF5FB}
+.device-record[open] summary span:last-child{transform:rotate(45deg)}
+.record-body{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;
+  padding:.25rem 1rem 1rem;background:#fff;
+}
+.record-body section{min-width:0;padding:1rem;border-bottom:1px solid var(--hair)}
+.record-body section:nth-child(odd):not(.record-wide){border-right:1px solid var(--hair)}
+.record-body .record-wide{grid-column:1/-1}
+.record-body h2{
+  margin:0 0 .65rem;padding:0;border:0;color:var(--brand);
+  font-size:.78rem;letter-spacing:.02em;
+}
+.record-body p{margin:0;max-width:none;color:var(--graphite);font-size:.82rem}
+.record-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem 1rem;margin:0}
+.record-facts div{min-width:0}
+.record-facts dt{margin:0 0 .12rem;color:var(--graphite);font:var(--label);letter-spacing:.08em;text-transform:uppercase}
+.record-facts dd{margin:0;font-size:.8rem;overflow-wrap:anywhere}
+.record-facts code{white-space:normal;overflow-wrap:anywhere}
+.component-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem 1rem;max-width:none;margin:0;padding:0;list-style:none}
+.component-list li{display:flex;justify-content:space-between;gap:.65rem;min-width:0;padding:.35rem 0;border-bottom:1px solid var(--hair)}
+.component-list li span{color:var(--graphite);font-size:.78rem;text-align:right;overflow-wrap:anywhere}
+
+.catalog-tools{
+  display:flex;align-items:center;gap:.7rem;margin:-.2rem 0 1rem;
+}
+.catalog-tools input{
+  flex:1;min-height:2.6rem;padding:.55rem .8rem;border:1px solid var(--rule);border-radius:10px;
+  background:#fff;color:var(--ink);font:inherit;
+}
+.catalog-tools button{
+  min-height:2.6rem;padding:.55rem .85rem;border:1px solid var(--brand);border-radius:10px;
+  background:var(--brand);color:#fff;font-weight:650;cursor:pointer;
+}
+.catalog-tools output{color:var(--graphite);font:11px/1.3 var(--data);white-space:nowrap}
+
+.site-pack .findings{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;margin:0 0 2rem;
+}
+.site-pack .findings li{
+  grid-template-columns:auto minmax(0,1fr);gap:.35rem .7rem;padding:.8rem 0;
+}
+.site-pack .findings li>span:last-child{grid-column:2}
+.site-pack .cls{align-self:start;font:700 9px/1.45 var(--sans);text-transform:uppercase;letter-spacing:.04em}
+.site-pack .cls.act{color:var(--alert);background:#FFF1F3;border:0;border-radius:5px;padding:.24rem .42rem}
+.site-pack .cls.watch{color:var(--gap);background:var(--gap-bg);border:0;border-radius:5px;padding:.24rem .42rem}
+
+@media (max-width:520px){
+  .passports{grid-template-columns:1fr}
+  .passport .page{grid-template-columns:5.5rem minmax(0,1fr)}
+  .passport .data{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .findings li{grid-template-columns:3.8rem minmax(0,1fr)}
+  .findings li>span:last-child{grid-column:2}
+  .questions li{grid-template-columns:1.4rem minmax(0,1fr)}
+  .questions li>span{grid-column:2;white-space:normal}
+}
+
+/* ══ Device sheets ════════════════════════════════════════════════════════ */
+
+.device-head{
+  display:flex;gap:1.15rem;align-items:center;flex-wrap:wrap;
+  border:1px solid var(--rule);border-top:3px solid var(--brand);
+  padding:.85rem 1rem;margin:.75rem 0 1rem;background:var(--wash);
+}
+.device-head img{
+  width:80px;height:80px;object-fit:contain;flex:0 0 auto;
+  background:var(--sheet);border:1px solid var(--hair);padding:.35rem;
+}
+.device-head h2{border:0;margin:0;padding:0;font-size:1.05rem}
+.device-head .id{font:12px/1.4 var(--data);color:var(--graphite);margin:.2rem 0 0}
+
+img,svg{max-width:100%;height:auto}
+figure{margin:1rem 0}
+figure>svg{display:block;max-height:14rem}
+figcaption{
+  font:var(--label);letter-spacing:var(--track);text-transform:uppercase;
+  color:var(--graphite);margin-top:.4rem;
+}
+.topology{
+  margin:.75rem 0 1.25rem;padding:1rem;
+  border:1px solid var(--rule);background:var(--sheet);overflow:auto;
+}
+.topology svg{display:block;width:100%;height:auto;max-height:42rem;margin:auto}
+.topology figcaption{max-width:65rem}
+
+/* ══ Quality floor ════════════════════════════════════════════════════════
+ * The parts nobody draws still carry the design.
+ */
+
+::selection{background:var(--brand-pale);color:var(--ink)}
+:focus-visible{outline:2px solid var(--brand-mid);outline-offset:2px}
+
+.table-scroll{scrollbar-width:thin;scrollbar-color:var(--rule) transparent}
+.table-scroll::-webkit-scrollbar{height:9px}
+.table-scroll::-webkit-scrollbar-track{background:var(--wash)}
+.table-scroll::-webkit-scrollbar-thumb{background:var(--neutral-gray);border:2px solid var(--wash)}
+.table-scroll::-webkit-scrollbar-thumb:hover{background:var(--graphite)}
+
+@media (prefers-contrast:more){
+  :root{--rule:#5A6B7B;--hair:#9DAFBD;--graphite:#33465A;--faint:#3E5165;--on-dark-muted:#fff}
+  code{border-color:var(--graphite)}
+  .table-scroll,table td,table th{border-color:var(--rule)}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+
+@media (max-width:720px){
+  body{padding:0 .9rem 2.5rem;border-left:0;border-right:0;font-size:16px}
+  .cover .bar{flex-wrap:wrap;align-items:flex-start}
+  .cover .bar .right{display:none}
+  .cover .bar span{min-width:0;overflow-wrap:anywhere}
+  .cover .block{grid-template-columns:1fr 1fr}
+  .cover .block.metrics-4{grid-template-columns:1fr 1fr}
+  .cover .ident{grid-column:1 / -1;grid-row:auto}
+  .cover .field:last-child{grid-column:1 / -1}
+  .field.wide{grid-column:1 / -1}
+  .cover .block>*{padding-left:.9rem;padding-right:.9rem}
+  .site-pack .cover .block{grid-template-columns:1fr 1fr;padding:0 .9rem 1rem}
+  .site-pack .cover .ident{grid-column:1/-1}
+  .site-pack .cover .field:last-child{grid-column:auto}
+  .site-pack .passports{grid-template-columns:1fr}
+  .site-pack .findings{grid-template-columns:1fr}
+  .record-body{grid-template-columns:1fr}
+  .record-body section,.record-body section:nth-child(odd):not(.record-wide){grid-column:1;border-right:0}
+  .record-facts,.component-list{grid-template-columns:1fr}
+  .catalog-tools{align-items:stretch;flex-wrap:wrap}
+  .catalog-tools input{flex-basis:100%}
+  .brand-lockup .document-kind{display:none}
+  .report-header .report-bar{align-items:flex-start;flex-wrap:wrap}
+  .report-header .report-kind{display:none}
+  .report-header .report-intro{display:block}
+  .report-header h1{font-size:clamp(1.8rem,10vw,2.65rem)}
+  .report-metrics{justify-content:flex-start;margin-top:1rem}
+  .report-metrics>div{min-width:calc(50% - .3rem)}
+  .report-progress{overflow-x:auto;white-space:nowrap;padding-left:.9rem;padding-right:.9rem}
+  .report-progress li{flex:0 0 auto}
+  .report-progress small{display:none}
+  .device-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
+  .passport .data dd,.passport .data dd code{white-space:normal;overflow-wrap:anywhere}
+  .table-tools{align-items:stretch;flex-wrap:wrap}
+  .table-tools input{flex-basis:100%}
+  .table-tools .table-count{margin-right:auto;align-self:center}
+  html.is-enhanced .table-mobile-ready{display:block;width:100%!important;min-width:0!important;table-layout:fixed}
+  html.is-enhanced .table-mobile-ready thead{
+    position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+    clip:rect(0,0,0,0);white-space:nowrap;border:0;
+  }
+  html.is-enhanced .table-mobile-ready tbody,
+  html.is-enhanced .table-mobile-ready tr,
+  html.is-enhanced .table-mobile-ready td{display:block;width:100%;max-width:100%}
+  html.is-enhanced .table-mobile-ready tr{padding:.35rem .7rem;border-bottom:1px solid var(--rule)}
+  html.is-enhanced .table-mobile-ready tr:last-child{border-bottom:0}
+  html.is-enhanced .table-mobile-ready td{
+    display:grid;grid-template-columns:minmax(6.5rem,32%) minmax(0,1fr);gap:.7rem;
+    min-width:0!important;padding:.5rem 0;border:0;border-bottom:1px solid var(--hair);
+    background:transparent!important;box-shadow:none!important;overflow-wrap:anywhere;
+  }
+  html.is-enhanced .table-mobile-ready .mobile-value{
+    display:block;grid-column:2;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;
+  }
+  html.is-enhanced .table-mobile-ready .mobile-value>*{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  html.is-enhanced .table-mobile-ready td code{white-space:normal}
+  html.is-enhanced .table-mobile-ready td:last-child{border-bottom:0}
+  html.is-enhanced .table-mobile-ready td::before{
+    content:attr(data-label);color:var(--graphite);
+    font:var(--label);letter-spacing:.06em;text-transform:uppercase;
+  }
+  html.is-enhanced .table-mobile-ready td[colspan]{display:block;color:var(--graphite)}
+  html.is-enhanced .table-mobile-ready td[colspan]::before{content:none}
+  html.is-enhanced .table-mobile-ready tr[hidden]{display:none!important}
+}
+
+/* ══ Print ════════════════════════════════════════════════════════════════ */
+
+@page{
+  size:A4 landscape;margin:10mm 11mm 13mm;
+  @bottom-right{content:counter(page);font:9px var(--data);color:#54677A}
+}
+
+@media print{
+  html{background:#fff}
+  body{background:#fff;max-width:none;margin:0;padding:0;border:0;font-size:9pt}
+  body{box-shadow:none}
+  .table-tools{display:none}
+
+  .cover{margin:0;break-after:avoid}
+  .cover .bar,.report-header .report-bar{background:#003C82!important}
+  .standalone .cover{break-after:avoid}
+  .report-header{margin:0 0 1rem;break-after:avoid}
+  .report-header .report-bar,.report-header .report-intro{padding-left:0;padding-right:0}
+  .report-header .report-intro{display:flex;padding-top:1rem}
+  .report-header h1{font-size:24pt}
+  .report-status{font-size:7.5pt}
+  .device-gallery{grid-template-columns:repeat(4,1fr)}
+  .device-tile{box-shadow:none;break-inside:avoid}
+  .report-details>*{display:block!important}
+  .site-pack .passports{display:block}
+  .site-pack .passport{margin:0 0 1rem;break-inside:auto;box-shadow:none}
+  .site-pack .passport .page{display:grid;grid-template-columns:26mm minmax(0,1fr);gap:4mm}
+  .site-pack .passport .shot{width:26mm;aspect-ratio:1;margin:0}
+  .device-record>summary{display:none}
+  .device-record:not([open])>.record-body{display:grid!important}
+  .standalone h1{break-before:auto}
+  .cover .bar,.cover .block>*{padding-left:0;padding-right:0}
+  .cover .block>*+*{padding-left:.8rem;padding-right:.8rem}
+
+  h1{break-before:auto;break-after:avoid;font-size:11pt;margin:1rem 0 .6rem}
+  h1:first-of-type{break-before:avoid}
+  h2,h3{break-after:avoid}
+
+  /* The difference between a readable twelve-page table and an unusable one. */
+  thead{display:table-header-group}
+  thead th{
+    background:var(--brand)!important;color:#fff!important;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;
+  }
+  tr,pre,.caveat,.device-head,figure,.catalog li{break-inside:avoid}
+  .catalog{grid-template-columns:repeat(5,1fr)}
+  .device-head{break-before:page}
+
+  th{position:static}
+  table{font-size:7.5pt}
+  #devices{min-width:0;table-layout:fixed;font-size:7pt}
+  #devices th:first-child,#devices td:first-child{position:static;min-width:0;box-shadow:none}
+  #devices td{min-width:0;padding:.3rem .35rem}
+  #devices .device-facts>div{display:block}
+  #devices .device-facts dt{display:inline;margin-right:.25rem}
+  #devices .device-facts dd{display:inline}
+  .table-scroll{overflow:visible;border-radius:0;box-shadow:none}
+  tbody tr:hover td{background:none}
+
+  a{color:var(--ink);text-decoration:none}
+
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}

@@ -1,0 +1,41 @@
+{
+  // What to lint when run with no arguments.
+  "globs": [
+    "*.md",
+    "assets/**/*.md",
+    "mcp/**/*.md",
+    "permissions/**/*.md",
+    "prompts/**/*.md",
+    "standalone/**/*.md"
+  ],
+
+  // Lint the shipped pack only. .claude/ is local agent config, not part of
+  // what a client downloads, and node_modules is never ours.
+  "ignores": [
+    ".claude/**",
+    "node_modules/**",
+    "sites/**",
+    "standalone/out/**"
+  ],
+  "config": {
+    "default": true,
+
+    // Prose wraps at 80. Table rows and code blocks do not, because breaking
+    // them changes what they mean - a wrapped table row stops being a table,
+    // and a wrapped command stops being runnable.
+    "MD013": {
+      "line_length": 80,
+      "tables": false,
+      "code_blocks": false,
+      "headings": false
+    },
+
+    // Long dashes read better than the ASCII fallback in a document that gets
+    // rendered to PDF, and bare URLs never appear in these files.
+    "MD034": true,
+
+    // CLAUDE.md is a one-line @AGENTS.md import, not a document. Requiring a
+    // heading on it would mean adding text that Claude Code would then load.
+    "MD041": false
+  }
+}

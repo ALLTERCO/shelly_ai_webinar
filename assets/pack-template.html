@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shelly HQ Building A — Shelly Site Documentation</title>
+<base href="../">
+<link rel="stylesheet" href="assets/pack.css">
+</head>
+
+<!--
+  THE TEMPLATE. Copy a block, swap the content, delete what the site does not
+  have. The content here is a fictional example — no real site.
+
+  1. One <h1> per section.
+  2. class="has-gaps" on any <h1> whose section holds a pending, locked,
+     unknown or unsupported value.
+  3. Values go in <code>. Gaps go in <code class="gap">.
+  4. Never write a colour, size, font or style attribute. If a style is
+     missing it belongs in pack.css, not here.
+-->
+
+<body class="site-pack">
+<!--
+THESIS: A Shelly product dossier, not an engineering spreadsheet; devices lead and operational exceptions follow.
+OWN-WORLD: Shelly blue fields, generous product photography, white catalog cards, quiet operational typography.
+STORY: Identify the site, recognize every installed product, then review only the exceptions that need action.
+FIRST VIEWPORT: Compact blue site masthead followed immediately by the visual device catalog.
+FORM: Product dossier; established report content recast as a compact catalog.
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md
+-->
+<script src="assets/report.js" defer></script>
+
+<!-- Cover: a drawing title block. -->
+
+<header class="cover">
+  <div class="bar">
+    <span class="brand-lockup"><img src="assets/shelly-logo.svg" alt="Shelly"><span class="document-kind">Site documentation</span></span>
+    <span class="right">August 10, 2026 &middot; Europe/Sofia</span>
+  </div>
+
+  <div class="block">
+    <div class="ident">
+      <h1>Shelly HQ, Building A</h1>
+      <p class="where">Floor 2 &middot; Office</p>
+    </div>
+
+    <div class="field"><dt>Devices</dt><dd>13<small>Gen2+, confirmed</small></dd></div>
+    <div class="field"><dt>Needs attention</dt><dd>5</dd></div>
+    <div class="field"><dt>Open questions</dt><dd>3</dd></div>
+  </div>
+</header>
+
+
+<!-- One card per device. A locked device gets one too, with its gaps shown. -->
+
+<h1 id="passports" class="has-gaps">Devices</h1>
+
+<!-- Indentation here is deliberately shallow (1 space per level).
+     Phase 04 copies this block into a .md file, and any raw-HTML line
+     indented 4+ spaces is parsed as an indented code block - which ends
+     the HTML block early and silently nests every card inside the one
+     before it. Do not "tidy" this back to 2-space indentation. -->
+<ul class="passports">
+
+ <li class="passport">
+  <div class="issue"><span>Gen 3</span><span class="gen">Switch</span></div>
+  <div class="page">
+   <div class="shot"><img src="assets/examples/device-images/S3SW-002P16EU.png" alt="Shelly 2PM Gen3"></div>
+   <div>
+   <dl class="given"><dt>Device name</dt><dd>Reception - Downlights</dd></dl>
+   <dl class="data">
+   <div><dt>Product</dt><dd>Shelly 2PM Gen3</dd></div>
+   <div><dt>IPv4</dt><dd>192.0.2.22</dd></div>
+   <div><dt>Firmware</dt><dd>1.6.2</dd></div>
+   <div><dt>Status</dt><dd>Online</dd></div>
+   </dl>
+   </div>
+  </div>
+ <p class="mrz">shelly2pmg3-aabbcc000022</p>
+  <details class="device-record">
+   <summary><span>View full device record</span><span aria-hidden="true">+</span></summary>
+   <div class="record-body">
+    <section>
+     <h2>Identity &amp; access</h2>
+     <dl class="record-facts">
+      <div><dt>Device ID</dt><dd><code>shelly2pmg3-aabbcc000022</code></dd></div>
+      <div><dt>Model</dt><dd><code>S3SW-002P16EU</code></dd></div>
+      <div><dt>Generation</dt><dd><code>3</code></dd></div>
+      <div><dt>MAC</dt><dd><code>AABBCC000022</code></dd></div>
+      <div><dt>Profile</dt><dd><code>switch</code></dd></div>
+      <div><dt>Authentication</dt><dd>Enabled, unlocked</dd></div>
+     </dl>
+    </section>
+    <section>
+     <h2>Network &amp; health</h2>
+     <dl class="record-facts">
+      <div><dt>Hostnames</dt><dd><code>Reception-Downlights.local</code></dd></div>
+      <div><dt>Wi-Fi</dt><dd><code>Office</code> · <code>-58 dBm</code></dd></div>
+      <div><dt>Uptime</dt><dd><code>18d 04h</code></dd></div>
+      <div><dt>Clock</dt><dd><code class="gap">not synchronized</code></dd></div>
+      <div><dt>Restart required</dt><dd>No</dd></div>
+      <div><dt>Firmware</dt><dd><code>1.6.2</code>, current</dd></div>
+     </dl>
+    </section>
+    <section class="record-wide">
+     <h2>Components</h2>
+     <ul class="component-list">
+      <li><code>switch:0</code><span>Bar light · on · 18.4 W</span></li>
+      <li><code>switch:1</code><span>Spare output · off</span></li>
+      <li><code>input:0</code><span>Wall input · active</span></li>
+      <li><code>bthomedevice:200</code><span>Meeting 2 window sensor · -61 dBm</span></li>
+     </ul>
+    </section>
+    <section>
+     <h2>Automation</h2>
+     <p>Two schedules, one stopped script, no webhooks, no KVS entries.</p>
+    </section>
+    <section>
+     <h2>Configuration &amp; revisions</h2>
+     <p><code>cfg 17</code> · <code>schedule 4</code> · <code>webhook 0</code> · <code>KVS 0</code></p>
+    </section>
+    <section class="record-wide">
+     <h2>Gaps</h2>
+     <p>Clock synchronization time is unknown. All other supported reads completed.</p>
+    </section>
+   </div>
+  </details>
+ </li>
+
+ <li class="passport">
+  <div class="issue"><span>Gen 4</span><span class="gen">Single</span></div>
+  <div class="page">
+   <div class="shot"><img src="assets/examples/device-images/S4SW-001P8EU.png" alt="Shelly 1PM Mini G4"></div>
+   <div>
+   <dl class="given"><dt>Device name</dt><dd>WC - Extract Fan</dd></dl>
+   <dl class="data">
+   <div><dt>Product</dt><dd>Shelly 1PM Mini G4</dd></div>
+   <div><dt>IPv4</dt><dd>192.0.2.11</dd></div>
+   <div><dt>Firmware</dt><dd>1.7.2</dd></div>
+   <div><dt>Status</dt><dd>Weak signal</dd></div>
+   </dl>
+   </div>
+  </div>
+  <p class="mrz">shelly1pmminig4-aabbcc000011</p>
+  <details class="device-record"><summary><span>View full device record</span><span aria-hidden="true">+</span></summary><div class="record-body"><section><h2>Identity &amp; access</h2><p><code>S4SW-001P8EU</code> · Gen 4 · profile <code>single</code> · unlocked</p></section><section><h2>Network &amp; connectivity</h2><p><code>Office</code> · <code>-81 dBm</code> · <code>192.0.2.11</code></p></section><section class="record-wide"><h2>Current status &amp; health</h2><p>Online with weak Wi-Fi signal. No restart required.</p></section><section><h2>Components</h2><p><code>14</code> reported components.</p></section><section><h2>Automation</h2><p>None measured.</p></section><section class="record-wide"><h2>Gaps</h2><p>No unread fields.</p></section></div></details>
+ </li>
+
+ <li class="passport gaps">
+  <div class="issue"><span>Gen 2</span><span class="gen">Cover</span></div>
+  <div class="page">
+   <div class="shot"><img src="assets/examples/device-images/SNSW-102P16EU.png" alt="Shelly Plus 2PM"></div>
+   <div>
+   <dl class="given"><dt>Device name</dt><dd><code class="gap">unset</code></dd></dl>
+   <dl class="data">
+   <div><dt>Product</dt><dd>Shelly Plus 2PM</dd></div>
+   <div><dt>IPv4</dt><dd>192.0.2.40</dd></div>
+   <div><dt>Firmware</dt><dd>1.4.4</dd></div>
+   <div><dt>Status</dt><dd><code class="gap">Password rejected</code></dd></div>
+   </dl>
+   </div>
+  </div>
+  <p class="mrz">shellyplus2pm-aabbcc000040</p>
+  <details class="device-record"><summary><span>View full device record</span><span aria-hidden="true">+</span></summary><div class="record-body"><section><h2>Identity &amp; access</h2><p><code>SNSW-102P16EU</code> · Gen 2 · authentication enabled</p></section><section><h2>Network &amp; connectivity</h2><p><code>192.0.2.40</code> · hostname and MAC retained</p></section><section class="record-wide"><h2>Read errors</h2><p><code class="gap">Password rejected</code></p></section><section class="record-wide"><h2>Gaps</h2><p>Configuration, current status, components, automation and health are unknown because authentication failed.</p></section></div></details>
+ </li>
+
+ <li class="passport">
+  <div class="issue"><span>Gen 3</span><span class="gen">Plug</span></div>
+  <div class="page">
+   <div class="shot"><img src="assets/examples/device-images/S3PL-00112EU.png" alt="Shelly Plug S Gen3"></div>
+   <div>
+   <dl class="given"><dt>Device name</dt><dd>Reception - Signage</dd></dl>
+   <dl class="data">
+   <div><dt>Product</dt><dd>Shelly Plug S Gen3</dd></div>
+   <div><dt>IPv4</dt><dd>192.0.2.13</dd></div>
+   <div><dt>Firmware</dt><dd>2.0.0</dd></div>
+   <div><dt>Status</dt><dd>Online</dd></div>
+   </dl>
+   </div>
+  </div>
+  <p class="mrz">shellyplugsg3-aabbcc000013</p>
+  <details class="device-record"><summary><span>View full device record</span><span aria-hidden="true">+</span></summary><div class="record-body"><section><h2>Identity &amp; access</h2><p><code>S3PL-00112EU</code> · Gen 3 · profile <code>single</code> · open</p></section><section><h2>Network &amp; connectivity</h2><p><code>Reception-Signage.local</code> · <code>192.0.2.13</code></p></section><section><h2>Current status &amp; health</h2><p>Online · firmware <code>2.0.0</code> · current</p></section><section><h2>Components</h2><p><code>11</code> reported components.</p></section><section class="record-wide"><h2>Automation</h2><p>No schedules, webhooks, scripts or KVS entries measured.</p></section><section class="record-wide"><h2>Gaps</h2><p>No unread fields.</p></section></div></details>
+ </li>
+
+ <li class="passport gaps">
+  <div class="issue"><span>Gen 4</span><span class="gen">Presence</span></div>
+  <div class="page">
+   <div class="shot"><img src="assets/device-images/_placeholder.svg" alt="No product image available"></div>
+   <div>
+   <dl class="given"><dt>Device name</dt><dd><code class="gap">unset</code></dd></dl>
+   <dl class="data">
+   <div><dt>Product</dt><dd>Shelly Presence Gen4</dd></div>
+   <div><dt>IPv4</dt><dd>192.0.2.31</dd></div>
+   <div><dt>Firmware</dt><dd>1.7.0</dd></div>
+   <div><dt>Status</dt><dd><code class="gap">Name missing</code></dd></div>
+   </dl>
+   </div>
+  </div>
+  <p class="mrz">shellypresenceg4-aabbcc000031</p>
+  <details class="device-record"><summary><span>View full device record</span><span aria-hidden="true">+</span></summary><div class="record-body"><section><h2>Identity &amp; access</h2><p>Gen 4 · profile not applicable · unlocked</p></section><section><h2>Network &amp; connectivity</h2><p><code>192.0.2.31</code> · connected</p></section><section><h2>Current status &amp; health</h2><p>Online · firmware <code>1.7.0</code></p></section><section><h2>Components</h2><p><code>19</code> reported components including presence zones.</p></section><section class="record-wide"><h2>Configuration</h2><p>Main presence zone configured; device name is unset.</p></section><section class="record-wide"><h2>Gaps</h2><p><code class="gap">Device name missing</code></p></section></div></details>
+ </li>
+
+ <li class="passport">
+  <div class="issue"><span>Gen 3</span><span class="gen">Light</span></div>
+  <div class="page">
+   <div class="shot"><img src="assets/examples/device-images/S3DM-0A1WW.png" alt="Shelly DALI Dimmer Gen3"></div>
+   <div>
+   <dl class="given"><dt>Device name</dt><dd>Meeting 2 - Downlights</dd></dl>
+   <dl class="data">
+   <div><dt>Product</dt><dd>Shelly DALI Dimmer Gen3</dd></div>
+   <div><dt>IPv4</dt><dd>192.0.2.21</dd></div>
+   <div><dt>Firmware</dt><dd>1.4.4</dd></div>
+   <div><dt>Status</dt><dd>Clock issue</dd></div>
+   </dl>
+   </div>
+  </div>
+  <p class="mrz">shellyddimmerg3-aabbcc000021</p>
+  <details class="device-record"><summary><span>View full device record</span><span aria-hidden="true">+</span></summary><div class="record-body"><section><h2>Identity &amp; access</h2><p>Gen 3 · profile <code>light</code> · unlocked</p></section><section><h2>Network &amp; connectivity</h2><p><code>192.0.2.21</code> · connected</p></section><section><h2>Current status &amp; health</h2><p>Online · clock issue · firmware <code>1.4.4</code></p></section><section><h2>Components</h2><p><code>16</code> reported components.</p></section><section class="record-wide"><h2>Automation</h2><p>Cross-device script call is blocked by target authentication.</p></section><section class="record-wide"><h2>Gaps</h2><p>Clock synchronization time is unknown.</p></section></div></details>
+ </li>
+
+</ul>
+
+
+<!-- Operational exceptions. Act, then watch, then note. -->
+
+<h1 id="attention">Needs review</h1>
+
+<ul class="findings">
+  <li><span class="cls act">Action</span><strong>Script call blocked by authentication.</strong><span>Meeting 2 - Downlights</span></li>
+  <li><span class="cls act">Action</span><strong>Site password rejected.</strong><span>shellyplus2pm-aabbcc000040</span></li>
+  <li><span class="cls act">Action</span><strong>Clock is not synchronized; schedules may be wrong.</strong><span>Reception - Downlights</span></li>
+  <li><span class="cls watch">Watch</span><strong>Weak Wi-Fi signal: -81 dBm.</strong><span>WC - Extract Fan</span></li>
+  <li><span class="cls watch">Watch</span><strong>Script fan-follow.js is stopped.</strong><span>Kitchen - Extract Fan</span></li>
+</ul>
+
+
+<!--  -->
+
+<h1 id="map">Network map</h1>
+
+<figure>
+  <!-- The rendered network_map.svg is pasted here, or embedded as a
+       data:image/svg+xml URI. Never <img src="network_map.svg"> — a linked
+       file makes the pack a folder instead of a file, and the diagram
+       disappears the moment somebody emails only the HTML. -->
+  <svg viewBox="0 0 640 150" role="img" aria-label="Site network: gateway to LAN to four Shelly devices, one hosting two BLU sensors">
+    <g fill="none" stroke="#B9C6D2" stroke-width="1">
+      <path d="M92 40 H150"/><path d="M226 40 H284"/>
+      <path d="M330 40 V72 H400"/><path d="M330 40 V110 H400"/>
+      <path d="M476 110 H528" stroke-dasharray="3 3"/>
+    </g>
+    <g font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#101C28">
+      <rect x="16" y="26" width="76" height="28" fill="#F5F8FA" stroke="#B9C6D2"/>
+      <text x="54" y="44" text-anchor="middle">Internet</text>
+      <rect x="150" y="26" width="76" height="28" fill="#F5F8FA" stroke="#B9C6D2"/>
+      <text x="188" y="44" text-anchor="middle">Gateway</text>
+      <rect x="284" y="26" width="92" height="28" fill="#F5F8FA" stroke="#8A4B2E"/>
+      <text x="330" y="44" text-anchor="middle">88.0/24</text>
+      <rect x="400" y="58" width="76" height="28" fill="#fff" stroke="#B9C6D2"/>
+      <text x="438" y="76" text-anchor="middle">Reception - Downlights</text>
+      <rect x="400" y="96" width="76" height="28" fill="#fff" stroke="#B9C6D2"/>
+      <text x="438" y="114" text-anchor="middle">Ventora</text>
+      <rect x="528" y="96" width="92" height="28" fill="#FDF5E4" stroke="#D9BB78"/>
+      <text x="574" y="114" text-anchor="middle">BLU D/W</text>
+    </g>
+  </svg>
+  <figcaption>Shelly devices and BLU relationships.</figcaption>
+</figure>
+
+
+<!--  -->
+
+<h1 id="questions" class="has-gaps">Open questions</h1>
+
+<ol class="questions">
+  <li><strong>Which window is <code>AA:BB:CC:00:00:04</code> on?</strong><span>Owner: anyone on site</span></li>
+  <li><strong>What is the password for the two unreadable devices?</strong><span>Owner: operator</span></li>
+  <li><strong>What naming convention should this estate use?</strong><span>Owner: operator</span></li>
+</ol>
+
+</body>
+</html>

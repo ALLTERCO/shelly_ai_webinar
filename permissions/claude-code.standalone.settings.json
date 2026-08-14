@@ -1,0 +1,50 @@
+{
+  "$comment": [
+    "Minimal Claude Code permissions for standalone Prompts 1-4.",
+    "NOT ACTIVE here. Copy to .claude/settings.json from the repository root.",
+    "Allows source reads, generated edits/writes only under standalone/out, and exact phase runners.",
+    "It does not grant generic shell, curl, Python, sudo or filesystem writes."
+  ],
+  "permissions": {
+    "defaultMode": "dontAsk",
+    "allow": [
+      "Read",
+      "Edit(/standalone/out/**)",
+      "Bash(python3 standalone/helpers/mdns_discover.py --out standalone/out)",
+      "Bash(python3 standalone/helpers/inventory.py --source mdns --out standalone/out)",
+      "Bash(python3 standalone/helpers/inventory.py --source blu-handoff --out standalone/out)",
+      "Bash(python3 standalone/out/_work/configure.py)",
+      "Bash(python3 standalone/out/_work/document.py)"
+    ],
+    "deny": [
+      "Bash(nmap:*)",
+      "Bash(masscan:*)",
+      "Bash(zmap:*)",
+      "Bash(arp-scan:*)",
+      "Bash(fping:*)",
+      "Bash(hping:*)",
+      "Bash(hping3:*)",
+      "Bash(netdiscover:*)",
+      "Bash(unicornscan:*)",
+      "Bash(nbtscan:*)",
+      "Bash(ping:*)",
+      "Bash(ping6:*)",
+      "Bash(nc:*)",
+      "Bash(netcat:*)",
+      "Bash(ncat:*)",
+      "Bash(sudo:*)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": false,
+    "autoAllowBashIfSandboxed": true,
+    "excludedCommands": [
+      "python3 standalone/helpers/mdns_discover.py --out standalone/out",
+      "python3 standalone/helpers/inventory.py --source mdns --out standalone/out",
+      "python3 standalone/helpers/inventory.py --source blu-handoff --out standalone/out",
+      "python3 standalone/out/_work/configure.py",
+      "python3 standalone/out/_work/document.py"
+    ]
+  }
+}

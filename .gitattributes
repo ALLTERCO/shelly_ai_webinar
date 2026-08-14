@@ -1,0 +1,7 @@
+# Everything in this pack is text and must stay LF, including on Windows.
+# A CRLF checkout breaks the device JavaScript this run backs up, and shell
+# snippets copied out of the prompts stop being runnable.
+* text=auto eol=lf
+
+*.png binary
+*.pdf binary

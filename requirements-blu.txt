@@ -1,0 +1,2 @@
+# Optional runtime dependency for standalone Prompt 5 and BLU operations.
+pyserial==3.5

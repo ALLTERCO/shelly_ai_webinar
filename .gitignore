@@ -1,0 +1,67 @@
+# Operating-system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editor and IDE state
+.idea/
+.vscode/
+*.code-workspace
+*.swp
+*.swo
+*~
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej
+
+# Common dependency and cache directories
+node_modules/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+
+# Local backup payloads (keep their documentation)
+**/backups/*
+!**/backups/README.md
+
+# Raw discovery snapshots (keep their documentation)
+**/snapshots/*
+!**/snapshots/README.md
+
+# Site output. This repo is the tool; nothing a run produces belongs in it.
+# A client who surveys several sites would otherwise accumulate every
+# customer's data in one working tree cloned from someone else's remote.
+sites/
+
+# Site-local overrides and credentials
+*.local.*
+secrets/
+
+# Local agent config and skills - never shipped to clients
+.claude/
+
+# Local tooling output - generated contents never become part of the pack.
+# Keep the two empty directories so a fresh clone can write its first runner
+# without a separate mkdir permission prompt.
+.playwright-mcp/
+standalone/out/*
+!standalone/out/.gitkeep
+!standalone/out/_work/
+standalone/out/_work/*
+!standalone/out/_work/.gitkeep
